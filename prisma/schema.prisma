@@ -1,0 +1,202 @@
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "debian-openssl-3.0.x", "darwin-arm64"]
+}
+
+datasource db {
+  provider = "mysql"
+  url     = env("DATABASE_URL")
+}
+
+enum Role {
+  admin
+  user
+}
+
+enum UserStatus {
+  active
+  suspended
+}
+
+model User {
+  id         Int        @id @default(autoincrement())
+  username   String     @unique @db.VarChar(100)
+  email      String     @unique @db.VarChar(255)
+  password   String?
+  role       Role       @default(user)
+  status     UserStatus @default(active)
+  created_at DateTime   @default(now())
+  updated_at DateTime   @default(now()) @updatedAt
+
+  // Relations
+  movies          Movies[]          @relation("UserMovies")
+  reviews         Review[]
+  recommendations Recommendation[]
+  watchlists      Watchlist[]
+  userLogins      UserLogin[]
+  activityLogs    UserActivityLog[]
+}
+
+enum UserLoginStatus {
+  active
+  suspended
+}
+
+model UserLogin {
+  id              Int             @id @default(autoincrement())
+  user_id         Int
+  token           String          @unique @db.VarChar(255)
+  status          UserLoginStatus @default(active)
+  created_at      DateTime        @default(now())
+  expiration_date DateTime?
+
+  //relations
+  User User @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@map("UserLogin")
+}
+
+model Movies {
+  id           Int      @id @default(autoincrement())
+  title        String   @unique @db.VarChar(255)
+  description  String?  @db.Text
+  genre        String?  @db.VarChar(100)
+  language     String?  @db.VarChar(50)
+  director     String?  @db.VarChar(100)
+  cast         String?  @db.Text
+  release_year Int?
+  poster_url   String?  @db.Text
+  rating       Float    @default(0.0)
+  approved     Boolean  @default(false)
+  created_by   Int
+  created_at   DateTime @default(now())
+  updated_at   DateTime @default(now()) @updatedAt
+
+  // Relations
+  creator         User                @relation("UserMovies", fields: [created_by], references: [id])
+  reviews         Review[]
+  watchlists      Watchlist[]
+  availabilities  MovieAvailability[]
+  recommendations Recommendation[]
+}
+
+model Review {
+  id         Int      @id @default(autoincrement())
+  movie_id   Int
+  user_id    Int
+  rating     Float
+  comment    String?  @db.Text
+  created_at DateTime @default(now())
+  updated_at DateTime @default(now()) @updatedAt
+
+  //relations
+  movie Movies @relation(fields: [movie_id], references: [id], onDelete: Cascade)
+  user  User   @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@map("Review")
+}
+
+enum WatchlistStatus {
+  To_Watch
+  watched
+}
+
+model Watchlist {
+  id         Int             @id @default(autoincrement())
+  user_id    Int
+  movie_id   Int
+  status     WatchlistStatus @default(To_Watch)
+  created_at DateTime        @default(now())
+
+  //relations
+  user  User   @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  movie Movies @relation(fields: [movie_id], references: [id], onDelete: Cascade)
+
+  @@map("Watchlist")
+}
+
+enum PlatformType {
+  OTT
+  Theater
+  TV
+  Other
+}
+
+model Platform {
+  id         Int          @id @default(autoincrement())
+  name       String       @db.VarChar(100)
+  type       PlatformType
+  website    String?      @db.Text
+  created_at DateTime     @default(now())
+
+  // Relations
+  availabilities MovieAvailability[]
+
+  @@map("Platform")
+}
+
+model Region {
+  id         Int      @id @default(autoincrement())
+  name       String   @db.VarChar(100)
+  code       String   @unique @db.VarChar(10)
+  created_at DateTime @default(now())
+
+  // Relations
+  availabilities MovieAvailability[]
+
+  @@map("Region")
+}
+
+enum AvailabilityType {
+  Streaming
+  In_Theaters
+  Coming_Soon
+  Expired
+}
+
+model MovieAvailability {
+  id                Int              @id @default(autoincrement())
+  movie_id          Int
+  platform_id       Int
+  region_id         Int
+  availability_type AvailabilityType
+  start_date        DateTime?
+  end_date          DateTime?
+  url               String?          @db.Text
+  created_at        DateTime         @default(now())
+  updated_at        DateTime         @default(now()) @updatedAt
+
+  // Relations
+  movie    Movies   @relation(fields: [movie_id], references: [id], onDelete: Cascade)
+  platform Platform @relation(fields: [platform_id], references: [id], onDelete: Cascade)
+  region   Region   @relation(fields: [region_id], references: [id], onDelete: Cascade)
+
+  @@map("MovieAvailability")
+}
+
+model UserActivityLog {
+  id          Int      @id @default(autoincrement())
+  user_id     Int
+  action_type String   @db.VarChar(100)
+  description String?  @db.Text
+  created_at  DateTime @default(now())
+
+  //relations
+  user User @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@map("UserActivityLog")
+}
+
+model Recommendation {
+  id                   Int      @id @default(autoincrement())
+  user_id              Int
+  recommended_movie_id Int
+  reason               String?  @db.Text
+  created_at           DateTime @default(now())
+
+  //relations
+  user              User   @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  recommended_movie Movies @relation(fields: [recommended_movie_id], references: [id], onDelete: Cascade)
+
+  @@map("Recommendation")
+}

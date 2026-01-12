@@ -1,0 +1,49 @@
+version: "3.8"
+
+services:
+  mysql:
+    image: mysql:8.0           # using 8.0 (stable + Prisma friendly)
+    container_name: mysql_db
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpass
+      MYSQL_DATABASE: pk_churnetwork
+      MYSQL_USER: backend_user
+      MYSQL_PASSWORD: backend_pass
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+
+  backend:
+    build: .
+    container_name: nest_app
+    depends_on:
+      mysql:
+        condition: service_healthy
+    restart: always
+    environment:
+      DATABASE_URL: mysql://backend_user:backend_pass@mysql:3306/pk_churnetwork
+
+      GOOGLE_CLIENT_ID: dummy
+      GOOGLE_CLIENT_SECRET: dummy
+      GOOGLE_CALLBACK_URL: http://localhost:3000/auth/google/redirect
+      JWT_SECRET_KEY: somerandomsecret
+      
+    ports:
+      - "3000:3000"
+    command: >
+      sh -c "
+      echo Waiting for DB... &&
+      until nc -z mysql 3306; do sleep 2; done &&
+      npx prisma migrate deploy &&
+      npm run start:prod
+      "
+
+volumes:
+  mysql_data:
