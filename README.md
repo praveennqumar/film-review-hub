@@ -1,11 +1,11 @@
-# Capstone Node Backend
+# Film-Review-Hub
 
 A robust NestJS backend application built with TypeScript, providing a scalable and maintainable API solution.
 
 ## 🚀 Features
 
 - **Framework**: NestJS with TypeScript
-- **Database**: MongoDB with Mongoose ODM
+- **Database**: Mysql with Prisma ORM.
 - **Authentication**: JWT-based authentication
 - **Validation**: Class-validator and class-transformer
 - **Documentation**: Swagger/OpenAPI integration
@@ -15,48 +15,6 @@ A robust NestJS backend application built with TypeScript, providing a scalable 
 
 ## 📋 Prerequisites
 
-Before running this project, make sure you have the following installed:
-
-- Node.js (v18 or higher)
-- npm or yarn
-- MongoDB (local or cloud instance)
-
-## 🛠️ Installation
-
-1. Clone the repository:
-```bash
-git clone <repository-url>
-cd capstone-node-backend
-```
-
-2. Install dependencies:
-```bash
-npm install
-# or
-yarn install
-```
-
-3. Set up environment variables:
-```bash
-cp .env.example .env
-```
-
-4. Configure your environment variables in `.env`:
-```env
-# Database
-DATABASE_URL=mongodb://localhost:27017/capstone-db
-
-# JWT
-JWT_SECRET=your-secret-key
-JWT_EXPIRES_IN=7d
-
-# Server
-PORT=3000
-NODE_ENV=development
-
-# Other configurations
-API_PREFIX=api/v1
-```
 
 ## 🚀 Running the Application
 
@@ -83,11 +41,6 @@ npm run start:debug
 yarn start:debug
 ```
 
-## 📚 API Documentation
-
-Once the application is running, you can access the Swagger documentation at:
-- **Development**: `http://localhost:3000/api/docs`
-- **Production**: `http://your-domain.com/api/docs`
 
 ## 🧪 Testing
 
@@ -174,25 +127,4 @@ Authorization: Bearer <your-jwt-token>
 4. Push to the branch: `git push origin feature/amazing-feature`
 5. Open a Pull Request
 
-## 📄 License
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-
-## 🤝 Support
-
-If you have any questions or need help, please:
-
-1. Check the [Issues](https://github.com/your-username/capstone-node-backend/issues) page
-2. Create a new issue if your problem isn't already reported
-3. Contact the development team
-
-## 🔗 Useful Links
-
-- [NestJS Documentation](https://docs.nestjs.com/)
-- [MongoDB Documentation](https://docs.mongodb.com/)
-- [Mongoose Documentation](https://mongoosejs.com/docs/)
-- [TypeScript Documentation](https://www.typescriptlang.org/docs/)
-
----
-
-**Happy Coding! 🎉**
